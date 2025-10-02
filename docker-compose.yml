@@ -1,0 +1,317 @@
+version: '3.8'
+
+services:
+  # =============================================================================
+  # PLEX MEDIA SERVER - Core streaming platform
+  # =============================================================================
+  plex:
+    image: plexinc/pms-docker:latest
+    container_name: mediastack-plex
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      - PLEX_CLAIM=${PLEX_CLAIM}
+      - PLEX_UID=${PUID:-1000}
+      - PLEX_GID=${PGID:-1000}
+    volumes:
+      - ./config/plex:/config
+      - ./config/plex/transcode:/transcode
+      - ${MEDIA_ROOT}/Media:/media
+      - ${MEDIA_ROOT}/Videos:/videos
+      - ${EXTERNAL_MEDIA}:/external
+
+  # =============================================================================
+  # RADARR - Movie management and automation
+  # =============================================================================
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: mediastack-radarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/radarr:/config
+      - ${MEDIA_ROOT}/Media/Movies:/movies
+      - ${MEDIA_ROOT}/Media/Downloads:/downloads
+    ports:
+      - "7878:7878"
+    depends_on:
+      - prowlarr
+      - qbittorrent
+
+  # =============================================================================
+  # SONARR - TV series management and automation
+  # =============================================================================
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: mediastack-sonarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/sonarr:/config
+      - ${MEDIA_ROOT}/Media/TV Shows:/tv
+      - ${MEDIA_ROOT}/Media/Downloads:/downloads
+    ports:
+      - "8989:8989"
+    depends_on:
+      - prowlarr
+      - qbittorrent
+
+  # =============================================================================
+  # LIDARR - Music collection management and automation
+  # =============================================================================
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: mediastack-lidarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/lidarr:/config
+      - ${MEDIA_ROOT}/Media/Music:/music
+      - ${MEDIA_ROOT}/Media/Downloads:/downloads
+    ports:
+      - "8686:8686"
+    depends_on:
+      - prowlarr
+      - qbittorrent
+
+  # =============================================================================
+  # BAZARR - Subtitle management and automation
+  # =============================================================================
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: mediastack-bazarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/bazarr:/config
+      - ${MEDIA_ROOT}/Media/Movies:/movies
+      - ${MEDIA_ROOT}/Media/TV Shows:/tv
+    ports:
+      - "6767:6767"
+    depends_on:
+      - radarr
+      - sonarr
+
+  # =============================================================================
+  # QBITTORRENT - Download client
+  # =============================================================================
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: mediastack-qbittorrent
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+      - WEBUI_PORT=${QBIT_WEBUI_PORT:-8083}
+    volumes:
+      - ./config/qbittorrent:/config
+      - ${MEDIA_ROOT}/Media/Downloads:/downloads
+    ports:
+      - "${QBIT_WEBUI_PORT:-8083}:${QBIT_WEBUI_PORT:-8083}"
+      - "6881:6881"
+      - "6881:6881/udp"
+
+  # =============================================================================
+  # PROWLARR - Indexer proxy for finding content
+  # =============================================================================
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: mediastack-prowlarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/prowlarr:/config
+    ports:
+      - "9696:9696"
+
+  # =============================================================================
+  # OVERSEERR - Request management for family/friends
+  # =============================================================================
+  overseerr:
+    image: lscr.io/linuxserver/overseerr:latest
+    container_name: mediastack-overseerr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/overseerr:/config
+    ports:
+      - "5055:5055"
+    depends_on:
+      - plex
+      - radarr
+      - sonarr
+
+  # =============================================================================
+  # AIRSONIC-ADVANCED - Music streaming server
+  # =============================================================================
+  airsonic-advanced:
+    image: lscr.io/linuxserver/airsonic-advanced:latest
+    container_name: mediastack-airsonic
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/airsonic:/config
+      - ${MEDIA_ROOT}/Media/Music:/music
+      - ${MEDIA_ROOT}/Media/Downloads/music:/podcasts
+    ports:
+      - "4040:4040"
+
+  # =============================================================================
+  # PHOTOPRISM - AI-powered photo management and sharing
+  # =============================================================================
+  photoprism:
+    image: photoprism/photoprism:latest
+    container_name: mediastack-photoprism
+    restart: unless-stopped
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - PHOTOPRISM_ADMIN_PASSWORD=${PHOTOPRISM_PASSWORD:-please-change-me}
+      - PHOTOPRISM_AUTH_MODE=password
+      - PHOTOPRISM_SITE_URL=https://photos.${DOMAIN}/
+      - PHOTOPRISM_ORIGINALS_LIMIT=5000
+      - PHOTOPRISM_HTTP_COMPRESSION=gzip
+      - PHOTOPRISM_LOG_LEVEL=info
+      - PHOTOPRISM_READONLY=false
+      - PHOTOPRISM_EXPERIMENTAL=false
+      - PHOTOPRISM_DISABLE_CHOWN=false
+      - PHOTOPRISM_DISABLE_WEBDAV=false
+      - PHOTOPRISM_DISABLE_SETTINGS=false
+      - PHOTOPRISM_DISABLE_TENSORFLOW=false
+      - PHOTOPRISM_DISABLE_FACES=false
+      - PHOTOPRISM_DISABLE_CLASSIFICATION=false
+      - PHOTOPRISM_DISABLE_RAW=false
+      - PHOTOPRISM_RAW_PRESETS=false
+      - PHOTOPRISM_JPEG_QUALITY=85
+      - PHOTOPRISM_DETECT_NSFW=false
+      - PHOTOPRISM_UPLOAD_NSFW=true
+      - PHOTOPRISM_DATABASE_DRIVER=sqlite
+      - PHOTOPRISM_SITE_CAPTION=AI-Powered Photos
+      - PHOTOPRISM_SITE_DESCRIPTION=Browse Your Life in Pictures
+      - PHOTOPRISM_SITE_AUTHOR=${DOMAIN}
+    volumes:
+      - ${MEDIA_ROOT}/Media/Photos:/photoprism/originals
+      - ./config/photoprism:/photoprism/storage
+    ports:
+      - "2342:2342"
+
+  # =============================================================================
+  # TAUTULLI - Plex monitoring and statistics
+  # =============================================================================
+  tautulli:
+    image: lscr.io/linuxserver/tautulli:latest
+    container_name: mediastack-tautulli
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./config/tautulli:/config
+    ports:
+      - "8181:8181"
+    depends_on:
+      - plex
+
+  # =============================================================================
+  # HOMEPAGE - Dashboard for all services
+  # =============================================================================
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: mediastack-homepage
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - HOMEPAGE_ALLOWED_HOSTS=media.${DOMAIN},localhost,127.0.0.1,localhost:${HOMEPAGE_PORT},127.0.0.1:${HOMEPAGE_PORT},${SERVER_IP},${SERVER_IP}:${HOMEPAGE_PORT}
+      # Force custom CSS loading
+      - HOMEPAGE_CUSTOM_CSS=true
+      - HOMEPAGE_DISABLE_CACHE=true
+      - NODE_ENV=production
+      # API Keys for Homepage widgets (set these in .env)
+      - HOMEPAGE_VAR_RADARR_API_KEY=${HOMEPAGE_VAR_RADARR_API_KEY}
+      - HOMEPAGE_VAR_SONARR_API_KEY=${HOMEPAGE_VAR_SONARR_API_KEY}
+      - HOMEPAGE_VAR_LIDARR_API_KEY=${HOMEPAGE_VAR_LIDARR_API_KEY}
+      - HOMEPAGE_VAR_BAZARR_API_KEY=${HOMEPAGE_VAR_BAZARR_API_KEY}
+      - HOMEPAGE_VAR_PROWLARR_API_KEY=${HOMEPAGE_VAR_PROWLARR_API_KEY}
+      - HOMEPAGE_VAR_TAUTULLI_API_KEY=${HOMEPAGE_VAR_TAUTULLI_API_KEY}
+      - HOMEPAGE_VAR_OVERSEERR_API_KEY=${HOMEPAGE_VAR_OVERSEERR_API_KEY}
+      - HOMEPAGE_VAR_PLEX_TOKEN=${HOMEPAGE_VAR_PLEX_TOKEN}
+      - HOMEPAGE_VAR_QBIT_USERNAME=${HOMEPAGE_VAR_QBIT_USERNAME}
+      - HOMEPAGE_VAR_QBIT_PASSWORD=${HOMEPAGE_VAR_QBIT_PASSWORD}
+    volumes:
+      - ./config/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "${HOMEPAGE_PORT:-3005}:3000"
+
+  # =============================================================================
+  # DUPLICATI - Automated backup solution
+  # =============================================================================
+  duplicati:
+    image: lscr.io/linuxserver/duplicati:latest
+    container_name: mediastack-duplicati
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Chicago}
+      - SETTINGS_ENCRYPTION_KEY=${DUPLICATI_ENCRYPTION_KEY}
+      - CLI_ARGS=--webservice-interface=any --webservice-port=8200 --no-hosted-server --webservice-password=${DUPLICATI_WEB_PASSWORD}
+    volumes:
+      - ./config/duplicati:/config
+      - ${MEDIA_ROOT}/Media/Backups:/backups
+      - ./:/source
+    ports:
+      - "8200:8200"
+
+  # =============================================================================
+  # WATCHTOWER - Automatic container updates
+  # =============================================================================
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: mediastack-watchtower
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *  # 4 AM daily
+      - WATCHTOWER_NOTIFICATIONS=${WATCHTOWER_NOTIFICATIONS:-}
+      - WATCHTOWER_NOTIFICATION_EMAIL_FROM=${EMAIL_FROM:-}
+      - WATCHTOWER_NOTIFICATION_EMAIL_TO=${EMAIL_TO:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+# =============================================================================
+# NETWORKS - Internal communication
+# =============================================================================
+networks:
+  default:
+    name: mediastack-network
+    driver: bridge

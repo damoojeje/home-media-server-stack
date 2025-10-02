@@ -1,0 +1,135 @@
+# =============================================================================
+# SECURITY - NEVER COMMIT THESE FILES
+# =============================================================================
+
+# Environment files with secrets
+.env
+*.env
+!.env.example
+
+# API Keys and tokens
+*_token
+*_key
+*_secret
+*.key
+*.pem
+*.crt
+
+# Password files
+*.password
+.htpasswd
+
+# =============================================================================
+# SERVICE CONFIGURATION - Contains personal data and API keys
+# =============================================================================
+
+# All service config directories
+config/
+*/config/
+.config/
+
+# Database files
+*.db
+*.sqlite
+*.sql
+
+# Backup files (may contain personal data)
+backups/
+*.tar.gz
+*.zip
+*.backup
+
+# =============================================================================
+# LOGS - May contain sensitive information
+# =============================================================================
+
+logs/
+*.log
+log/
+
+# =============================================================================
+# DOCKER & SYSTEM
+# =============================================================================
+
+# Docker volumes
+*_data/
+volumes/
+
+# Docker override files
+docker-compose.override.yml
+
+# =============================================================================
+# MEDIA LIBRARY - Too large for git
+# =============================================================================
+
+# Media files
+*.mkv
+*.mp4
+*.avi
+*.flv
+*.mov
+*.wmv
+*.mp3
+*.flac
+*.wav
+*.m4a
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.raw
+*.nef
+*.cr2
+
+# Media directories
+Media/
+Downloads/
+Movies/
+TV Shows/
+Music/
+Photos/
+Videos/
+
+# =============================================================================
+# EDITOR & OS
+# =============================================================================
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =============================================================================
+# TEMPORARY & CACHE
+# =============================================================================
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.cache
+
+# Node modules (if using custom scripts)
+node_modules/
+
+# Python cache (if using Python scripts)
+__pycache__/
+*.pyc
+
+# =============================================================================
+# WHAT TO COMMIT (for reference)
+# =============================================================================
+# ✅ docker-compose.yml (sanitized)
+# ✅ .env.example (template)
+# ✅ scripts/ (sanitized)
+# ✅ nginx/*.conf.example (templates)
+# ✅ docs/ (documentation)
+# ✅ README.md
+# ✅ .gitignore (this file)
