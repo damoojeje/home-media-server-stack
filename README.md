@@ -7,11 +7,47 @@ A production-ready, fully automated home media server infrastructure built with 
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
 
+## 📸 Dashboard Preview
+
+The Homepage dashboard provides a unified view of all 15 services organized by category:
+
+**📊 Server Status Bar:**
+- Real-time CPU usage (55%)
+- Memory utilization (7.7GB)
+- Disk space (86.8GB free)
+- System uptime (12h 37m)
+
+**🎬 Media Streaming:**
+- Plex Media Server - Stream movies, TV shows, and music
+- Overseerr - Request movies and TV shows
+- Airsonic Music - Stream your music collection
+- PhotoPrism - AI-powered photo management
+
+**🎯 Content Management:**
+- Radarr - Movie collection manager
+- Sonarr - TV series collection manager
+- Lidarr - Music collection manager
+- Prowlarr - Indexer proxy manager
+
+**⚙️ System Management:**
+- qBittorrent - Torrent download client
+- Bazarr - Subtitle management
+- Tautulli - Plex monitoring and statistics
+- Duplicati - Backup solution
+
+**🔗 Quick Links:**
+- Developer tools (GitHub)
+- Social media shortcuts
+- Entertainment links
+
+> 💡 **Screenshot available in live demo** - Dashboard features theme switching (light/dark mode) and responsive design.
+
 ## 📋 Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
 - [Architecture](#architecture)
+  - [Detailed Architecture Documentation](docs/ARCHITECTURE.md)
 - [Services](#services)
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
